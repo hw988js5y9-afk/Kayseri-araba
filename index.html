@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kayseri Drive</title>
+<meta name="claude:search" content="An open-world 3D driving game set in Kayseri, Turkey, built on real OpenStreetMap streets and buildings. You drive a sports car with touch controls past the castle, mosques and Forum Kayseri, with traffic, traffic lights, day and night, and rain. A phone-friendly city driving simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kayseri Drive">
+<meta name="theme-color" content="#16181b">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-180.png">
+<style>
+:root{color-scheme:dark;--ink:#fff;--dim:#c6cad0;--stone:#16181b;--sign:#0b4da2;--red:#d8232a;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--stone);overscroll-behavior:none;position:fixed;inset:0}
+body{color:var(--ink);font:500 16px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif}
+#app{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;touch-action:none}
+#app.rot{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #ffc53d;outline-offset:2px}
+h1{margin:0;font:700 clamp(40px,11vmin,76px)/.95 "DIN Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}
+.pane{position:absolute;inset:0;padding:calc(20px + var(--st)) calc(28px + var(--sr)) calc(20px + var(--sb)) calc(28px + var(--sl))}
+#load{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;background:linear-gradient(#27466f,#c78a5a 62%,#3a332f 62.2%,#16181b)}
+#load svg{position:absolute;left:0;right:0;bottom:37.6%;width:100%;height:46%}#load>*{position:relative}#load svg{position:absolute}
+#bar{height:6px;background:#ffffff33;max-width:420px;border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:3%;background:#fff}
+#again{align-self:flex-start;background:#fff;color:#16181b;padding:12px 20px;border-radius:8px;font-weight:700}
+#start{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;background:linear-gradient(90deg,#0d0f12d0,#0d0f1240 48%,#0000 70%)}
+#start p{margin:0;max-width:34ch;color:#eceef0;text-shadow:0 1px 6px #0009}#start small{font-size:13px;color:#d8dbdf;max-width:52ch;text-shadow:0 1px 6px #000c}#start small a{color:#fff}
+#go{background:var(--red);padding:14px 44px;border-radius:10px;font-size:22px;font-weight:800}
+.hud{position:absolute;opacity:0;pointer-events:none;transition:opacity .3s}.play .hud{opacity:1}.play .hud.t{pointer-events:auto}.menu .hud{opacity:0!important;pointer-events:none!important}
+#map{left:calc(14px + var(--sl));top:calc(12px + var(--st));width:124px;height:124px;border-radius:50%;border:2px solid #ffffffb0}
+#names{left:calc(150px + var(--sl));top:calc(14px + var(--st));display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:44%}
+#street{background:var(--sign);border:2px solid #fff;border-radius:6px;padding:3px 12px;font:700 19px/1.25 "DIN Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}
+#place{background:#5b3a1e;border:2px solid #fff;border-radius:6px;padding:2px 12px;font:700 17px/1.25 "DIN Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;opacity:0;transition:opacity .3s}#place.on{opacity:1}
+#tools{right:calc(14px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;align-items:center}
+#tools button{width:46px;height:46px;border-radius:50%;background:#16181bb8;display:grid;place-items:center}#tools button.on{background:#fff;color:#16181b}#tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000}
+#gauge{left:50%;bottom:calc(8px + var(--sb));transform:translateX(-50%);width:132px;height:108px;text-align:center}#gauge svg{position:absolute;inset:0;width:100%}#gauge b{position:absolute;left:0;right:0;top:30px;font:700 46px/1 "DIN Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px #000a}#gauge span{position:absolute;left:0;right:0;top:76px;font-size:13px;text-shadow:0 1px 4px #000}#gear{font-weight:800;margin-left:8px;color:#ffc53d}
+#wheel{left:calc(16px + var(--sl));bottom:calc(10px + var(--sb));width:min(168px,44vmin);height:min(168px,44vmin);touch-action:none}#wheel svg{width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 3px 6px #0008)}
+#lr{left:calc(16px + var(--sl));bottom:calc(16px + var(--sb));display:none;gap:12px}#lr button{width:88px;height:88px;border-radius:18px;background:#16181ba8;border:2px solid #ffffff70;display:grid;place-items:center}#lr button.on,#hb.on,#horn.on{background:#ffffffd0;color:#16181b}#lr svg{width:40px;height:40px;fill:currentColor}
+#slide{left:0;bottom:0;width:44%;height:72%;touch-action:none;display:none}#slide i{position:absolute;left:calc(26px + var(--sl));bottom:calc(30px + var(--sb));width:200px;height:64px;border-radius:32px;background:#16181ba8;border:2px solid #ffffff70}#slide i:before{content:'';position:absolute;left:50%;top:12px;bottom:12px;width:2px;background:#ffffff60}#knob{position:absolute;left:calc(26px + var(--sl) + 72px);bottom:calc(34px + var(--sb));width:56px;height:56px;border-radius:50%;background:#e9ebee;box-shadow:0 3px 8px #0008;will-change:transform}#slide.on #knob{background:#ffc53d}[data-steer=slide] #slide{display:block}
+#wheel:before{content:'';position:absolute;inset:-26px -34px -20px -30px}#wheel.on svg{filter:drop-shadow(0 0 10px #fff8)}
+[data-steer=buttons] #wheel,[data-steer=tilt] #wheel,[data-steer=slide] #wheel{display:none}[data-steer=buttons] #lr{display:flex}
+#pedals{right:calc(18px + var(--sr));bottom:calc(12px + var(--sb));display:flex;gap:14px;align-items:flex-end}
+#pedals button{border-radius:14px;border:2px solid #ffffff80;touch-action:none;background:repeating-linear-gradient(#2a2d31e0 0 9px,#3b3f45e0 9px 14px);font-weight:700;font-size:13px;padding:0 0 8px;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 1px 3px #000}
+#brake{width:88px;height:96px}#gas{width:72px;height:142px}#pedals button.on{transform:perspective(300px) rotateX(16deg) translateY(4px);border-color:#fff}#brake.on{box-shadow:0 0 0 3px #d8232a}#gas.on{box-shadow:0 0 0 3px #3fbf5f}
+#side{right:calc(212px + var(--sr));bottom:calc(14px + var(--sb));display:flex;gap:10px}#side button{width:60px;height:60px;border-radius:50%;background:#16181ba8;border:2px solid #ffffff70;font-size:13px;font-weight:700;touch-action:none}#hb{border-color:#d8232a!important}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:#16181bd8;padding:8px 18px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:70%}#toast.on{opacity:1}
+#fps{position:absolute;left:50%;top:calc(6px + var(--st));transform:translateX(-50%);font-size:13px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000;pointer-events:none}
+#menu{background:#101215ee;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}.rot #menu{touch-action:pan-x}
+#menu header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}#menu h2{margin:0;font:700 34px/1 "DIN Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}#resume{background:var(--red);padding:12px 26px;border-radius:9px;font-weight:800}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px 34px}.f{display:grid;gap:6px;margin-bottom:14px}.f>label,.f>span{font-size:14px;color:var(--dim)}
+.sg{display:flex;flex-wrap:wrap;gap:6px}.sg button{background:#2a2e34;border-radius:8px;padding:0 13px;min-height:44px;font-size:15px}.sg button[aria-pressed=true]{background:#fff;color:#16181b;font-weight:700}
+input[type=range]{width:100%;height:36px;accent-color:#fff;touch-action:none}.ck{display:flex;gap:12px;align-items:center;min-height:44px}.ck input{width:24px;height:24px;accent-color:var(--red)}
+#about{font-size:13px;color:var(--dim);line-height:1.5}#about a{color:#fff}
+@media(max-height:360px){#map{width:104px;height:104px}#names{left:calc(130px + var(--sl))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" data-steer="wheel">
+<canvas id="gl"></canvas>
+<canvas id="map" class="hud" width="248" height="248" aria-label="Map"></canvas>
+<div id="names" class="hud"><span id="street" hidden></span><span id="place"></span></div>
+<div id="tools" class="hud t"><span id="clock"></span>
+<button id="cam" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<button id="lamp" aria-label="Headlights"><svg viewBox="0 0 24 24"><path d="M10 5h2a7 7 0 0 1 0 14h-2z"/><path d="M7 7 2 6M7 12H2M7 17l-5 1"/></svg></button>
+<button id="reset" aria-label="Back to road"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>
+<button id="pause" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+<div id="gauge" class="hud"><svg viewBox="0 0 132 132" fill="none" stroke-width="7" stroke-linecap="round"><path d="M30.6 101.4A50 50 0 1 1 101.4 101.4" stroke="#0009"/><path id="rpm" d="M30.6 101.4A50 50 0 1 1 101.4 101.4" stroke="#fff" stroke-dasharray="236" stroke-dashoffset="236"/></svg><b id="kmh">0</b><span>km/h<i id="gear" style="font-style:normal">N</i></span></div>
+<div id="wheel" class="hud t" aria-label="Steering wheel"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="none" stroke="#17191c" stroke-width="24"/><circle cx="100" cy="100" r="84" fill="none" stroke="#33373d" stroke-width="16"/><path d="M92 18h16" stroke="#d8232a" stroke-width="17"/><path d="M26 88c30 4 44-4 74-4s44 8 74 4l-3 24c-22 2-36 8-44 22l-12 46H85l-12-46c-8-14-22-20-44-22z" fill="#212429"/><circle cx="100" cy="104" r="22" fill="#33373d"/></svg></div>
+<div id="slide" class="hud t" aria-label="Slide to steer"><i></i><b id="knob"></b></div>
+<div id="lr" class="hud t"><button id="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg></button><button id="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></button></div>
+<div id="side" class="hud t"><button id="horn">Horn</button><button id="hb">Hand brake</button></div>
+<div id="pedals" class="hud t"><button id="brake">Brake</button><button id="gas">Gas</button></div>
+<div id="fps" hidden></div><div id="toast" role="status"></div>
+<div id="start" class="pane" hidden><h1>Kayseri Drive</h1><p>Real streets, from Cumhuriyet Meydanı to the castle, Hunat Hatun and Forum. Erciyes to the south.</p><button id="go">Drive</button><small id="net">Checking for the live map…</small><small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></small></div>
+<div id="menu" class="pane scroll" hidden><header><h2>Paused</h2><button id="resume">Keep driving</button></header>
+<div class="cols"><section><div class="f"><span>Go to</span><div id="places" class="sg"></div></div><div class="f"><span>Weather</span><div id="s-w" class="sg"></div></div><div class="f"><label for="s-time">Time of day</label><input id="s-time" type="range" min="0" max="23.9" step="0.1"></div><label class="ck"><input id="s-cycle" type="checkbox">Time moves (one hour every three minutes)</label><div class="f"><span>Paint</span><div id="s-paint" class="sg"></div></div></section>
+<section><div class="f"><span>Graphics</span><div id="s-q" class="sg"></div></div><label class="ck"><input id="s-blur" type="checkbox">Motion blur</label><label class="ck"><input id="s-auto" type="checkbox">Lower the resolution when it gets slow</label><label class="ck"><input id="s-fps" type="checkbox">Show frame rate</label><div class="f"><span>Traffic</span><div id="s-tr" class="sg"></div></div><div class="f"><span>Steering</span><div id="s-steer" class="sg"></div></div><div class="f"><label for="s-sens">Steering sensitivity</label><input id="s-sens" type="range" min="0.5" max="1.6" step="0.05"></div><div class="f"><span>Driving aids</span><div id="s-as" class="sg"></div></div><div class="f"><label for="s-vol">Sound</label><input id="s-vol" type="range" min="0" max="1" step="0.05"></div></section></div>
+<p id="about">Streets and buildings © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). City-centre extract, tree heights and greenery from A. Kesikoğlu, <a href="https://github.com/a-kesikoglu/Shade-aware-pedestrian-routing" target="_blank" rel="noopener">Shade-aware pedestrian routing, Kayseri</a>. Building heights partly from 3D-GloBFP (Che et al. 2024, CC BY 4.0); canopy heights from Meta and WRI (CC BY 4.0); contains modified Copernicus Sentinel data. Live map: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenMapTiles. Car: “Car Concept” © 2024 Darmstadt Graphics Group, Eric Chadwick, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, simplified and with logos removed. Landmarks were modelled from published photographs; all other façades are typical, not exact. 3D engine: three.js (MIT).</p></div>
+<div id="load" class="pane"><svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 220 60 190 150 176 230 128 290 112 350 58 392 26 420 20 448 34 500 84 548 104 610 150 700 182 800 200V220z" fill="#4c5b78"/><path d="M350 58 392 26 420 20 448 34 500 84 470 78 452 96 430 66 408 92 388 62 368 82z" fill="#eef2f8"/></svg><h1>Kayseri Drive</h1><div id="bar"><i></i></div><div id="msg">Starting</div><button id="again" hidden onclick="location.reload()">Reload</button></div>
+</div>
+<script type="module" src="./main.js"></script>
+<script>if('serviceWorker'in navigator&&/\.github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('./sw.js').catch(()=>{})</script>
+</body>
+</html>
